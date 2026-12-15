@@ -32,12 +32,6 @@ func (v *AuthVerifier) Verify(r *http.Request, payload []byte) bool {
 type authVerifierFunc func(*http.Request, []byte) bool
 
 func (v *AuthVerifier) getVerifier() authVerifierFunc {
-	if v.config.AuthType == "" || v.config.AuthType == "none" {
-		return func(_ *http.Request, _ []byte) bool {
-			return true
-		}
-	}
-
 	verifierMap := v.buildVerifierMap()
 	if verifier, ok := verifierMap[v.config.AuthType]; ok {
 		return verifier
