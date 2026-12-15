@@ -365,7 +365,11 @@ func buildDashboardComponentSimpleWithEntity(subitem *config.DashboardComponent,
 
 	title := subitem.Title
 	if entity != nil {
-		title = tpl.ParseTemplateOfActionBeforeExec(subitem.Title, entity)
+		if componentType == "display" {
+			title = tpl.ParseHTMLTemplateOfActionBeforeExec(subitem.Title, entity)
+		} else {
+			title = tpl.ParseTemplateOfActionBeforeExec(subitem.Title, entity)
+		}
 	}
 
 	newitem := &apiv1.DashboardComponent{
