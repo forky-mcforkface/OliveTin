@@ -257,8 +257,6 @@ func main() {
 		"configDir": cfg.GetDir(),
 	}).Infof("OliveTin started")
 
-	log.Debugf("Config: %+v", cfg)
-
 	executor := executor.DefaultExecutor(cfg)
 	executor.RebuildActionMap()
 	config.AddListener(executor.RebuildActionMap)
