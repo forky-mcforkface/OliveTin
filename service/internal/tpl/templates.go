@@ -3,6 +3,7 @@ package tpl
 import (
 	"encoding/json"
 	"fmt"
+	htmltemplate "html/template"
 	"regexp"
 	"strings"
 	"text/template"
@@ -217,6 +218,41 @@ func ParseTemplateOfActionBeforeExec(source string, ent *entities.Entity) string
 		return ""
 	}
 	return result
+}
+
+// ParseHTMLTemplateOfActionBeforeExec preserves configured HTML while contextually
+// escaping entity and environment values interpolated into it.
+func ParseHTMLTemplateOfActionBeforeExec(source string, ent *entities.Entity) string {
+	source = migrateLegacyArgumentNames(source)
+	source = migrateLegacyEntityProperties(source)
+
+	t, err := htmltemplate.New("tpl").
+		Option("missingkey=error").
+		Funcs(htmltemplate.FuncMap{"Json": jsonFunc}).
+		Parse(source)
+
+	var sb strings.Builder
+	if err == nil {
+		var entdata any
+		if ent != nil {
+			entdata = ent.Data
+		}
+
+		err = t.Execute(&sb, &actionTemplateContext{
+			OliveTin:      cachedOliveTinInfo,
+			Env:           cachedEnvMap,
+			CurrentEntity: entdata,
+		})
+	}
+
+	if err != nil {
+		log.WithFields(log.Fields{
+			"source": source,
+			"err":    err,
+		}).Errorf("Error parsing HTML template of action before exec")
+		return ""
+	}
+	return sb.String()
 }
 
 // CheckActionTemplateParses migrates legacy template syntax and reports parse

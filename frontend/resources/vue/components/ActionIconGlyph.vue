@@ -7,10 +7,10 @@
       height="1em"
       class="action-icon-glyph-svg"
     />
-    <!-- eslint-disable vue/no-v-html -- intentional: action icons may use HTML / custom-webui <img> -->
+    <!-- eslint-disable vue/no-v-html -- icon templates are HTML-escaped by the API; do not decode before rendering -->
     <span
-      v-else-if="decodedTextGlyphIsHtml"
-      v-html="decodedTextGlyph"
+      v-else-if="textGlyphIsHtml"
+      v-html="props.glyph"
     />
     <!-- eslint-enable vue/no-v-html -->
     <span
@@ -64,7 +64,7 @@ const decodedTextGlyph = computed(() => {
   return decodeHtmlEntities(props.glyph)
 })
 
-const decodedTextGlyphIsHtml = computed(() => glyphLooksLikeHtml(decodedTextGlyph.value))
+const textGlyphIsHtml = computed(() => glyphLooksLikeHtml(props.glyph))
 </script>
 
 <style scoped>
