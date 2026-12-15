@@ -311,10 +311,7 @@ func (h *OAuth2Handler) HandleOAuthCallback(w http.ResponseWriter, r *http.Reque
 
 	code := r.FormValue("code")
 
-	log.WithFields(log.Fields{
-		"state":      state,
-		"token-code": code,
-	}).Debug("OAuth2 Token Code")
+	log.Debug("OAuth2 authorization code received")
 
 	providerConfig := h.cfg.AuthOAuth2Providers[registeredState.providerName]
 	clientSettings := getOAuth2HttpClient(providerConfig)
