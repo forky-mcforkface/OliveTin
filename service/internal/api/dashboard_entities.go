@@ -105,7 +105,11 @@ func cloneLinkItem(subitem *config.DashboardComponent, ent *entities.Entity, clo
 }
 
 func cloneNonLinkItem(subitem *config.DashboardComponent, ent *entities.Entity, entityType string, clone *apiv1.DashboardComponent, rr *DashboardRenderRequest) *apiv1.DashboardComponent {
-	clone.Title = tpl.ParseTemplateOfActionBeforeExec(subitem.Title, ent)
+	if subitem.Type == "display" {
+		clone.Title = tpl.ParseHTMLTemplateOfActionBeforeExec(subitem.Title, ent)
+	} else {
+		clone.Title = tpl.ParseTemplateOfActionBeforeExec(subitem.Title, ent)
+	}
 	clone.Type = subitem.Type
 
 	if isDirectoryWithEntity(clone.Type, ent, entityType) {

@@ -3,6 +3,7 @@ package tpl
 import (
 	"encoding/json"
 	"fmt"
+	htmltemplate "html/template"
 	"regexp"
 	"strings"
 	"text/template"
@@ -134,6 +135,10 @@ func migrateLegacyArgumentNames(rawShellCommand string) string {
 }
 
 func ParseTemplateWithActionContext(source string, ent *entities.Entity, args map[string]string) (string, error) {
+	return parseTemplateWithActionContext(source, ent, args, parseTemplate)
+}
+
+func parseTemplateWithActionContext(source string, ent *entities.Entity, args map[string]string, parse func(string, any) (string, error)) (string, error) {
 	source = migrateLegacyArgumentNames(source)
 	source = migrateLegacyEntityProperties(source)
 
@@ -151,7 +156,7 @@ func ParseTemplateWithActionContext(source string, ent *entities.Entity, args ma
 		CurrentEntity: entdata,
 	}
 
-	result, err := parseTemplate(source, templateVariables)
+	result, err := parse(source, templateVariables)
 
 	if isMissingArgumentError, argName := checkMissingArgumentError(err); isMissingArgumentError {
 		return "", fmt.Errorf("required arg not provided: %s", argName)
@@ -205,6 +210,36 @@ func parseTemplate(source string, data any) (string, error) {
 	} else {
 		return sb.String(), nil
 	}
+}
+
+// ParseHTMLTemplateOfActionBeforeExec preserves trusted template markup while
+// contextually escaping entity values used in dashboard displays.
+func ParseHTMLTemplateOfActionBeforeExec(source string, ent *entities.Entity) string {
+	result, err := parseTemplateWithActionContext(source, ent, nil, parseHTMLTemplate)
+	if err != nil {
+		log.WithFields(log.Fields{
+			"source": source,
+			"err":    err,
+		}).Errorf("Error parsing HTML template of action before exec")
+		return ""
+	}
+	return result
+}
+
+func parseHTMLTemplate(source string, data any) (string, error) {
+	t, err := htmltemplate.New("tpl").
+		Option("missingkey=error").
+		Funcs(htmltemplate.FuncMap{"Json": jsonFunc}).
+		Parse(source)
+	if err != nil {
+		return "", err
+	}
+
+	var sb strings.Builder
+	if err := t.Execute(&sb, data); err != nil {
+		return "", err
+	}
+	return sb.String(), nil
 }
 
 func ParseTemplateOfActionBeforeExec(source string, ent *entities.Entity) string {

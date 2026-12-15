@@ -3,7 +3,7 @@
     class="display"
     :class="component.cssClass"
   >
-    <!-- eslint-disable vue/no-v-html -- intentional: type display titles are trusted config HTML (hackable dashboards) -->
+    <!-- eslint-disable vue/no-v-html -- intentional: trusted config HTML; entity substitutions are contextually escaped server-side -->
     <div v-html="component.title" />
     <!-- eslint-enable vue/no-v-html -->
   </div>
